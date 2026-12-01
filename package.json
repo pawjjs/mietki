@@ -1,6 +1,7 @@
 {
   "name": "ciezka-jazda",
   "version": "1.0.0",
+  "private": true,
   "description": "Grupa: Mietki",
   "homepage": "https://github.com/pawjjs/mietki#readme",
   "bugs": {
@@ -11,17 +12,11 @@
     "url": "git+https://github.com/pawjjs/mietki.git"
   },
   "license": "ISC",
-  "author": "",
-  "type": "module",
-  "main": "src/server.js",
+  "workspaces": [
+    "backend"
+  ],
   "scripts": {
-    "start": "node src/server.js",
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
-  "dependencies": {
-    "express": "^5.3.0",
-    "swagger-ui-express": "^5.0.1",
-    "yaml": "^2.9.1",
-    "zod": "^4.6.7"
+    "start": "npm -w backend run start",
+    "start:backend": "npm -w backend run start"
   }
 }
