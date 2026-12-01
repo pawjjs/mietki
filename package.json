@@ -16,7 +16,13 @@
     "backend"
   ],
   "scripts": {
+    "dev": "npm -w backend run dev",
+    "dev:backend": "npm -w backend run dev",
+    "build": "npm run build --workspaces --if-present",
+    "build:backend": "npm -w backend run build",
     "start": "npm -w backend run start",
-    "start:backend": "npm -w backend run start"
+    "start:backend": "npm -w backend run start",
+    "typecheck": "npm run typecheck --workspaces --if-present",
+    "typecheck:backend": "npm -w backend run typecheck"
   }
 }
