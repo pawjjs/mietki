@@ -1,9 +1,9 @@
+import { readFileSync } from 'node:fs';
 import express from 'express';
 import swaggerUi from 'swagger-ui-express';
 import YAML from 'yaml';
-import {readFileSync} from 'node:fs';
 import roomsRouter from './features/rooms/routes.js';
-import {errorHandler} from './shared/middleware/error-handler.js';
+import { errorHandler } from './shared/middleware/error-handler.js';
 
 const app = express();
 const openApiDocument = YAML.parse(
