@@ -1,4 +1,4 @@
-import type {NextFunction, Request, Response} from 'express';
+import type { NextFunction, Request, Response } from 'express';
 
 interface HttpError extends Error {
     statusCode?: number;
@@ -6,7 +6,7 @@ interface HttpError extends Error {
 
 export function errorHandler(
     err: HttpError,
-    req: Request,
+    _req: Request,
     res: Response,
     next: NextFunction,
 ): void {

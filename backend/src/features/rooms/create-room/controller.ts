@@ -1,7 +1,7 @@
-import type {NextFunction, Request, Response} from 'express';
-import type {Room} from '../types.js';
-import type {CreateRoomInput} from './schema.js';
-import {createRoom} from './usecase.js';
+import type { NextFunction, Request, Response } from 'express';
+import type { Room } from '../types.js';
+import type { CreateRoomInput } from './schema.js';
+import { createRoom } from './usecase.js';
 
 export function createRoomController(
     req: Request<Record<string, string>, Room, CreateRoomInput>,

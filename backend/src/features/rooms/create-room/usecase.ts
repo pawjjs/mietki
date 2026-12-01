@@ -1,7 +1,7 @@
-import {randomUUID} from 'node:crypto';
-import {saveRoom} from '../repository.js';
-import type {Room} from '../types.js';
-import type {CreateRoomInput} from './schema.js';
+import { randomUUID } from 'node:crypto';
+import { saveRoom } from '../repository.js';
+import type { Room } from '../types.js';
+import type { CreateRoomInput } from './schema.js';
 
 export function createRoom(input: CreateRoomInput): Room {
     const room: Room = {
