@@ -12,6 +12,9 @@
     "url": "git+https://github.com/pawjjs/mietki.git"
   },
   "license": "ISC",
+  "engines": {
+    "node": ">=26"
+  },
   "workspaces": [
     "backend"
   ],
