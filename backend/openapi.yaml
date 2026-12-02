@@ -64,7 +64,7 @@ components:
       properties:
         id:
           type: string
-        ownerId:
+        hostId:
           type: string
           nullable: true
         name:
