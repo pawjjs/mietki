@@ -44,5 +44,15 @@
         "organizeImports": "on"
       }
     }
-  }
+  },
+  "overrides": [
+    {
+      "includes": [
+        "backend/src/**",
+        "!backend/src/server.ts",
+        "!backend/src/config/**"
+      ],
+      "linter": { "rules": { "style": { "noProcessEnv": "error" } } }
+    }
+  ]
 }

@@ -11,6 +11,7 @@
     "build": "npm run clean && tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
     "typecheck": "tsc",
+    "archcheck": "depcruise src test --config .dependency-cruiser.cjs",
     "test": "tsx --test \"test/**/*.test.ts\""
   },
   "dependencies": {
@@ -23,6 +24,7 @@
     "@types/express": "^5.0.6",
     "@types/node": "^26.6.11",
     "@types/swagger-ui-express": "^4.1.8",
+    "dependency-cruiser": "^18.9.0",
     "tsx": "^4.23.15",
     "typescript": "^6.0.3"
   }
