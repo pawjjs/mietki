@@ -88,14 +88,23 @@ components:
             - started
     Error:
       type: object
+      required:
+        - error
+        - code
       properties:
         error:
           type: string
           example: Invalid request body
+        code:
+          type: string
+          example: http.validation_error
         details:
           type: array
           items:
             type: object
+            required:
+              - field
+              - message
             properties:
               field:
                 type: string
