@@ -5,12 +5,13 @@
   "description": "Backend API for Ciezka Jazda",
   "license": "ISC",
   "type": "module",
-  "main": "dist/server.js",
   "scripts": {
     "dev": "tsx watch src/server.ts",
-    "build": "tsc && node -e \"import('node:fs').then(fs => fs.cpSync('src/config', 'dist/config', { recursive: true }))\"",
+    "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
+    "build": "npm run clean && tsc -p tsconfig.build.json",
     "start": "node dist/server.js",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc",
+    "test": "tsx --test \"test/**/*.test.ts\""
   },
   "dependencies": {
     "express": "^5.3.0",
