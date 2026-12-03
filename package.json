@@ -27,6 +27,8 @@
     "start:backend": "npm -w backend run start",
     "typecheck": "npm run typecheck --workspaces --if-present",
     "typecheck:backend": "npm -w backend run typecheck",
+    "test": "npm test --workspaces --if-present",
+    "test:backend": "npm -w backend test",
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check --write .",
