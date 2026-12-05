@@ -34,9 +34,12 @@
     "lint": "biome lint .",
     "format": "biome format --write .",
     "check": "biome check --write .",
-    "ci:check": "biome ci ."
+    "ci:check": "biome ci .",
+    "verify": "npm run ci:check && npm run typecheck && npm run archcheck && npm test",
+    "prepare": "husky"
   },
   "devDependencies": {
-    "@biomejs/biome": "^2.6.9"
+    "@biomejs/biome": "^2.6.9",
+    "husky": "^9.1.7"
   }
 }
