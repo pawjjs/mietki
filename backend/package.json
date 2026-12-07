@@ -14,7 +14,8 @@
     "archcheck": "depcruise src test --config .dependency-cruiser.cjs",
     "test": "tsx --test \"test/**/*.test.ts\"",
     "db:generate": "drizzle-kit generate",
-    "db:migrate": "drizzle-kit migrate"
+    "db:migrate": "drizzle-kit migrate",
+    "db:studio": "drizzle-kit studio"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
