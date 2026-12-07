@@ -38,7 +38,8 @@
     "verify": "npm run ci:check && npm run typecheck && npm run archcheck && npm test",
     "prepare": "husky",
     "db:generate": "npm -w backend run db:generate",
-    "db:migrate": "npm -w backend run db:migrate"
+    "db:migrate": "npm -w backend run db:migrate",
+    "db:studio": "npm -w backend run db:studio"
   },
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
