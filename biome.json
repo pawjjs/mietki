@@ -13,7 +13,8 @@
       "!package-lock.json",
       "!**/*.yaml",
       "!**/*.yml",
-      "!**/*.md"
+      "!**/*.md",
+      "!backend/drizzle"
     ]
   },
   "formatter": {

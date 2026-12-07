@@ -1,11 +1,12 @@
 import { drizzle } from 'drizzle-orm/postgres-js';
 import postgres from 'postgres';
+import * as schema from './schema.js';
 
 export function createDatabase(url: string) {
     const client = postgres(url);
 
     return {
-        db: drizzle(client),
+        db: drizzle(client, { schema }),
         check: async () => {
             await client`select 1`;
         },
