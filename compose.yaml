@@ -1,0 +1,4 @@
+name: mietki
+
+# backend and frontend will go here once dockerized
+services: {}
