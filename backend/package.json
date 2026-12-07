@@ -6,10 +6,10 @@
   "license": "ISC",
   "type": "module",
   "scripts": {
-    "dev": "tsx watch src/server.ts",
+    "dev": "tsx watch --env-file-if-exists=.env src/server.ts",
     "clean": "node -e \"fs.rmSync('dist', { recursive: true, force: true })\"",
     "build": "npm run clean && tsc -p tsconfig.build.json",
-    "start": "node dist/server.js",
+    "start": "node --env-file-if-exists=.env dist/server.js",
     "typecheck": "tsc",
     "archcheck": "depcruise src test --config .dependency-cruiser.cjs",
     "test": "tsx --test \"test/**/*.test.ts\""
