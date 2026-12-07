@@ -18,7 +18,6 @@ module.exports = {
                 pathNot: [
                     '^src/$1/(domain|application)/',
                     '^src/shared/(domain|application)/',
-                    '^(node:)?crypto$',
                 ],
             },
         },
