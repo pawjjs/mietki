@@ -12,7 +12,9 @@
     "start": "node --env-file-if-exists=.env dist/server.js",
     "typecheck": "tsc",
     "archcheck": "depcruise src test --config .dependency-cruiser.cjs",
-    "test": "tsx --test \"test/**/*.test.ts\""
+    "test": "tsx --test \"test/**/*.test.ts\"",
+    "db:generate": "drizzle-kit generate",
+    "db:migrate": "drizzle-kit migrate"
   },
   "dependencies": {
     "drizzle-orm": "^0.45.4",
