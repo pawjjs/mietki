@@ -16,11 +16,13 @@
     "node": ">=26"
   },
   "workspaces": [
-    "backend"
+    "backend",
+    "frontend"
   ],
   "scripts": {
     "dev": "npm -w backend run dev",
     "dev:backend": "npm -w backend run dev",
+    "dev:frontend": "npm -w frontend run dev",
     "build": "npm run build --workspaces --if-present",
     "build:backend": "npm -w backend run build",
     "start": "npm -w backend run start",
@@ -44,5 +46,10 @@
   "devDependencies": {
     "@biomejs/biome": "^2.6.9",
     "husky": "^9.1.7"
+  },
+  "allowScripts": {
+    "esbuild@0.18.20": true,
+    "esbuild@0.25.12": true,
+    "esbuild@0.28.2": true
   }
 }
