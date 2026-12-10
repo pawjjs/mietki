@@ -1,6 +1,4 @@
-import { once } from 'node:events';
-import type { AddressInfo } from 'node:net';
-import type { Express } from 'express';
+import type { App } from '../../src/app.js';
 
 export interface TestServer {
     readonly baseUrl: string;
@@ -8,16 +6,11 @@ export interface TestServer {
 }
 
 /** Starts the app on a random free port. */
-export async function listen(app: Express): Promise<TestServer> {
-    const server = app.listen(0);
-    await once(server, 'listening');
-    const { port } = server.address() as AddressInfo;
+export async function listen(app: App): Promise<TestServer> {
+    const baseUrl = await app.listen({ port: 0, host: '127.0.0.1' });
 
     return {
-        baseUrl: `http://127.0.0.1:${port}`,
-        close: () =>
-            new Promise((resolve, reject) => {
-                server.close((err) => (err ? reject(err) : resolve()));
-            }),
+        baseUrl,
+        close: () => app.close(),
     };
 }

@@ -1,10 +1,11 @@
-import type { ErrorRequestHandler, RequestHandler } from 'express';
+import { hasZodFastifySchemaValidationErrors } from '@fastify/type-provider-zod';
+import { errorCodes, type FastifyReply, type FastifyRequest } from 'fastify';
 import { AppError, type AppErrorKind } from '../domain/errors.js';
-import {
-    type ErrorDetail,
-    HttpError,
-    RequestValidationError,
-} from './http-errors.js';
+
+export interface ErrorDetail {
+    readonly field: string;
+    readonly message: string;
+}
 
 export interface ErrorResponseBody {
     readonly error: string;
@@ -15,7 +16,6 @@ export interface ErrorResponseBody {
 interface ResolvedError {
     readonly statusCode: number;
     readonly body: ErrorResponseBody;
-    readonly isUnexpected: boolean;
 }
 
 const statusByKind: Record<AppErrorKind, number> = {
@@ -26,42 +26,28 @@ const statusByKind: Record<AppErrorKind, number> = {
     conflict: 409,
 };
 
-/** 4xx status set by Express/body-parser errors. */
-function getClientErrorStatus(err: Error): number | null {
-    const status =
-        'status' in err
-            ? err.status
-            : 'statusCode' in err
-              ? err.statusCode
-              : undefined;
-
-    return typeof status === 'number' && status >= 400 && status < 500
-        ? status
-        : null;
-}
-
-function isMalformedJsonError(err: unknown): boolean {
+function isClientError(err: unknown): err is Error & { statusCode: number } {
     return (
-        err instanceof SyntaxError &&
-        'type' in err &&
-        err.type === 'entity.parse.failed'
+        err instanceof Error &&
+        'statusCode' in err &&
+        typeof err.statusCode === 'number' &&
+        400 <= err.statusCode &&
+        err.statusCode < 500
     );
 }
 
-function resolveError(err: unknown): ResolvedError {
-    if (err instanceof RequestValidationError) {
+function resolveClientError(err: unknown): ResolvedError | null {
+    if (hasZodFastifySchemaValidationErrors(err)) {
         return {
-            statusCode: err.statusCode,
-            body: { error: err.message, code: err.code, details: err.details },
-            isUnexpected: false,
-        };
-    }
-
-    if (err instanceof HttpError) {
-        return {
-            statusCode: err.statusCode,
-            body: { error: err.message, code: err.code },
-            isUnexpected: err.statusCode >= 500,
+            statusCode: 400,
+            body: {
+                error: `Invalid request ${err.validationContext ?? 'body'}`,
+                code: 'http.validation_error',
+                details: err.validation.map((issue) => ({
+                    field: issue.instancePath.slice(1).replaceAll('/', '.'), // e.g. /foo/bar -> foo.bar
+                    message: issue.message ?? 'Invalid value',
+                })),
+            },
         };
     }
 
@@ -69,68 +55,65 @@ function resolveError(err: unknown): ResolvedError {
         return {
             statusCode: statusByKind[err.kind],
             body: { error: err.message, code: err.code },
-            isUnexpected: false,
         };
     }
 
-    if (isMalformedJsonError(err)) {
+    if (err instanceof errorCodes.FST_ERR_CTP_INVALID_JSON_BODY) {
         return {
             statusCode: 400,
             body: {
                 error: 'Malformed JSON in request body',
                 code: 'http.invalid_json',
             },
-            isUnexpected: false,
         };
     }
 
-    if (err instanceof URIError) {
+    if (err instanceof errorCodes.FST_ERR_BAD_URL) {
         return {
             statusCode: 400,
             body: { error: 'Malformed URL', code: 'http.bad_request' },
-            isUnexpected: false,
         };
     }
 
-    if (err instanceof Error) {
-        const clientStatus = getClientErrorStatus(err);
-        if (clientStatus !== null) {
-            return {
-                statusCode: clientStatus,
-                body: { error: err.message, code: 'http.client_error' },
-                isUnexpected: false,
-            };
-        }
+    if (isClientError(err)) {
+        return {
+            statusCode: err.statusCode,
+            body: { error: err.message, code: 'http.client_error' },
+        };
     }
 
-    return {
-        statusCode: 500,
-        body: { error: 'Internal server error', code: 'http.internal_error' },
-        isUnexpected: true,
-    };
+    return null;
 }
 
-export const notFoundHandler: RequestHandler = (req, _res, next) => {
-    next(
-        new HttpError(
-            404,
-            `Cannot ${req.method} ${req.baseUrl}${req.path}`,
-            'http.route_not_found',
-        ),
-    );
-};
+function pathOf(req: FastifyRequest): string {
+    return req.url.split('?')[0];
+}
 
-export const errorHandler: ErrorRequestHandler = (err, _req, res, next) => {
-    if (res.headersSent) {
-        next(err);
-        return;
+export function notFoundHandler(req: FastifyRequest, reply: FastifyReply) {
+    const body: ErrorResponseBody = {
+        error: `Cannot ${req.method} ${pathOf(req)}`,
+        code: 'http.route_not_found',
+    };
+
+    return reply.status(404).send(body);
+}
+
+export function errorHandler(
+    err: unknown,
+    _req: FastifyRequest,
+    reply: FastifyReply,
+) {
+    const resolved = resolveClientError(err);
+
+    if (resolved) {
+        return reply.status(resolved.statusCode).send(resolved.body);
     }
 
-    const { statusCode, body, isUnexpected } = resolveError(err);
+    console.error(err);
+    const body: ErrorResponseBody = {
+        error: 'Internal server error',
+        code: 'http.internal_error',
+    };
 
-    if (isUnexpected) {
-        console.error(err);
-    }
-
-    res.status(statusCode).json(body);
-};
+    return reply.status(500).send(body);
+}
