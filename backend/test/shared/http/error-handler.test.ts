@@ -1,24 +1,19 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import express from 'express';
 import { z } from 'zod';
+import { createApp } from '../../../src/app.js';
+import { createContainer } from '../../../src/container.js';
 import { ConflictError } from '../../../src/shared/domain/errors.js';
-import {
-    errorHandler,
-    notFoundHandler,
-} from '../../../src/shared/http/error-handler.js';
-import { validateBody } from '../../../src/shared/http/validate-body.js';
 import { listen, type TestServer } from '../../helpers/listen.js';
 
 describe('HTTP error handling', () => {
-    const app = express();
-    app.use(express.json());
+    const app = createApp(createContainer());
 
     app.post(
-        '/api/rooms',
-        validateBody(z.object({ name: z.string().min(1) })),
-        (_req, res) => {
-            res.status(201).json({ ok: true });
+        '/api/validation',
+        { schema: { body: z.object({ name: z.string().min(1) }) } },
+        (_req, reply) => {
+            reply.status(201).send({ ok: true });
         },
     );
 
@@ -33,9 +28,6 @@ describe('HTTP error handling', () => {
     app.get('/api/internal-zod', () => {
         z.string().parse(42);
     });
-
-    app.use(notFoundHandler);
-    app.use(errorHandler);
 
     let server: TestServer;
 
@@ -60,7 +52,7 @@ describe('HTTP error handling', () => {
     });
 
     it('returns JSON 400 with details for request body validation failures', async () => {
-        const res = await fetch(`${server.baseUrl}/api/rooms`, {
+        const res = await fetch(`${server.baseUrl}/api/validation`, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: JSON.stringify({ name: '' }),
@@ -79,7 +71,7 @@ describe('HTTP error handling', () => {
     });
 
     it('returns JSON 400 for malformed JSON bodies', async () => {
-        const res = await fetch(`${server.baseUrl}/api/rooms`, {
+        const res = await fetch(`${server.baseUrl}/api/validation`, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
             body: '{ broken',

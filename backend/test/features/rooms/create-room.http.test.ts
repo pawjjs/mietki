@@ -9,7 +9,7 @@ describe('POST /api/rooms', () => {
     let server: TestServer;
 
     before(async () => {
-        server = await listen(createApp(createContainer().routes));
+        server = await listen(createApp(createContainer()));
     });
 
     after(() => server.close());
