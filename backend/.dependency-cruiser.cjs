@@ -59,8 +59,8 @@ module.exports = {
             },
         },
         {
-            name: 'express-only-in-http',
-            comment: 'Only the http layer can depend on express.',
+            name: 'fastify-only-in-http',
+            comment: 'Only the http layer can depend on fastify.',
             severity: 'error',
             from: {
                 path: '^src/',
@@ -70,7 +70,7 @@ module.exports = {
                 ],
             },
             to: {
-                path: 'node_modules/(@types/)?(express|swagger-ui-express)/',
+                path: 'node_modules/(fastify|@fastify/[^/]+)/',
             },
         },
         {
