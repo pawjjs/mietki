@@ -10,5 +10,9 @@ export default defineNuxtConfig({
             proxy: `${process.env.API_URL ?? 'http://localhost:3000'}/api/**`,
         },
     },
-    ssr: false
+    ssr: false,
+    modules: ['@tresjs/nuxt'],
+    tres: {
+        renderer: 'webgpu',
+    },
 });
