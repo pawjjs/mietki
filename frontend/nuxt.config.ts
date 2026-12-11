@@ -11,4 +11,8 @@ export default defineNuxtConfig({
         },
     },
     ssr: false,
+    modules: ['@tresjs/nuxt'],
+    tres: {
+        renderer: 'webgpu',
+    },
 });
