@@ -1,7 +1,6 @@
 <script setup lang="ts">
-  import { useGLTF } from '@tresjs/cientos';
+  import { useGLTF, OrbitControls } from '@tresjs/cientos';
   import { TresCanvas } from '@tresjs/core';
-  import { OrbitControls } from '@tresjs/cientos';
   import { Vector3 } from 'three';
   import { degToRad } from 'three/src/math/MathUtils.js';
 
@@ -14,8 +13,9 @@
   const engineBrake = 0.003;
   let velocity = 0;
 
-  function update() {
+  function _update() {
     if (!state.value?.scene) return;
+    if (!camera.value?.instance) return;
 
     if (pressed.w) velocity += 0.005;
     if (pressed.s) velocity -= 0.004;
@@ -29,17 +29,17 @@
     state.value.scene.position.addVectors(state.value.scene.position, forward.multiplyScalar(velocity));
 
     const pos = state.value?.scene.position.clone().add(new Vector3(0, 2, 0));
-    camera!.value!.instance!.target = pos;
-    camera!.value!.instance!.setPolarAngle(Math.PI/2.5);
+    camera.value.instance.target = pos;
+    camera.value.instance.setPolarAngle(Math.PI/2.5);
   }
 
   function steer(dir: number) {
     if (!state.value?.scene) return;
-    if (velocity == 0) return;
+    if (velocity === 0) return;
     state.value.scene.rotateY(degToRad(1*dir*velocity*5));
   }
 
-  window.onkeydown = (e: any) => {
+  window.onkeydown = (e: KeyboardEvent) => {
     switch (e.key) {
       case 'w': pressed.w = true; break;
       case 's': pressed.s = true; break;
@@ -48,7 +48,7 @@
     }
   }
 
-  window.onkeyup = (e: any) => {
+  window.onkeyup = (e: KeyboardEvent) => {
     switch (e.key) {
       case 'w': pressed.w = false; break;
       case 's': pressed.s = false; break;
@@ -63,7 +63,7 @@
   <TresCanvas
     clear-color="#82DBC5"
     window-size
-    @loop="update"
+    @loop="_update"
   >
     <TresPerspectiveCamera/>
     <!-- https://threejs.org/docs/#OrbitControls -->
