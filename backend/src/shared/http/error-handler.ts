@@ -1,21 +1,15 @@
-import type {
-    FastifyError,
-    FastifyReply,
-    FastifyRequest,
-    FastifySchemaValidationError,
+import { STATUS_CODES } from 'node:http';
+import {
+    errorCodes,
+    type FastifyError,
+    type FastifyReply,
+    type FastifyRequest,
+    type FastifySchemaValidationError,
 } from 'fastify';
 import { AppError, type AppErrorKind } from '../domain/errors.js';
+import type { ProblemDetails } from './problem-details.schema.js';
 
-export interface ErrorDetail {
-    readonly field: string;
-    readonly message: string;
-}
-
-export interface ErrorResponseBody {
-    readonly error: string;
-    readonly code: string;
-    readonly details?: readonly ErrorDetail[];
-}
+type Problem = Pick<ProblemDetails, 'status' | 'detail' | 'code' | 'errors'>;
 
 const statusByKind: Record<AppErrorKind, number> = {
     validation: 400,
@@ -25,65 +19,130 @@ const statusByKind: Record<AppErrorKind, number> = {
     conflict: 409,
 };
 
-function fieldPath(issue: FastifySchemaValidationError): string {
+/**
+ * Codes for 4xx errors.
+ * https://fastify.dev/docs/latest/Reference/Errors/#fastify-error-codes
+ */
+function clientErrorCode(err: Error): string {
+    if (
+        err instanceof errorCodes.FST_ERR_CTP_INVALID_JSON_BODY ||
+        err instanceof errorCodes.FST_ERR_CTP_EMPTY_JSON_BODY
+    ) {
+        return 'invalid_json';
+    }
+
+    if (err instanceof errorCodes.FST_ERR_CTP_BODY_TOO_LARGE) {
+        return 'body_too_large';
+    }
+
+    if (err instanceof errorCodes.FST_ERR_CTP_INVALID_MEDIA_TYPE) {
+        return 'unsupported_media_type';
+    }
+
+    if (err instanceof errorCodes.FST_ERR_CTP_INVALID_CONTENT_LENGTH) {
+        return 'invalid_content_length';
+    }
+
+    if (err instanceof errorCodes.FST_ERR_BAD_URL) {
+        return 'invalid_url';
+    }
+
+    if (err instanceof errorCodes.FST_ERR_MAX_PARAM_LENGTH) {
+        return 'param_too_long';
+    }
+
+    return 'client_error';
+}
+
+/** JSON Pointer to the invalid field, e.g. `#/name`. */
+function toJsonPointer(issue: FastifySchemaValidationError): string {
     const path =
         issue.keyword === 'required'
             ? `${issue.instancePath}/${issue.params.missingProperty}`
             : issue.instancePath;
 
-    return path.slice(1).replaceAll('/', '.');
+    return `#${path}`;
+}
+
+function sendProblem(
+    req: FastifyRequest,
+    reply: FastifyReply,
+    problem: Problem,
+) {
+    const [path] = req.url.split('?');
+
+    return reply
+        .status(problem.status)
+        .type('application/problem+json')
+        .send({
+            type: 'about:blank',
+            title: STATUS_CODES[problem.status] ?? 'Error',
+            status: problem.status,
+            detail: problem.detail,
+            instance: path,
+            code: problem.code,
+            errors: problem.errors,
+        } satisfies ProblemDetails);
 }
 
 export function notFoundHandler(req: FastifyRequest, reply: FastifyReply) {
     const [path] = req.url.split('?');
 
-    return reply.status(404).send({
-        error: `Cannot ${req.method} ${path}`,
-        code: 'http.route_not_found',
-    } satisfies ErrorResponseBody);
+    return sendProblem(req, reply, {
+        status: 404,
+        detail: `Cannot ${req.method} ${path}`,
+        code: 'route_not_found',
+    });
 }
 
 export function errorHandler(
     err: unknown,
-    _req: FastifyRequest,
+    req: FastifyRequest,
     reply: FastifyReply,
 ) {
+    // domain errors
     if (err instanceof AppError) {
-        return reply.status(statusByKind[err.kind]).send({
-            error: err.message,
+        return sendProblem(req, reply, {
+            status: statusByKind[err.kind],
+            detail: err.message,
             code: err.code,
-        } satisfies ErrorResponseBody);
+        });
     }
 
     if (err instanceof Error) {
         const fastifyErr: Partial<FastifyError> = err;
 
+        // validation errors
         if (Array.isArray(fastifyErr.validation)) {
-            return reply.status(400).send({
-                error: `Invalid request ${fastifyErr.validationContext ?? 'body'}`,
-                code: 'http.validation_error',
-                details: fastifyErr.validation.map((issue) => ({
-                    field: fieldPath(issue),
-                    message: issue.message ?? 'Invalid value',
+            return sendProblem(req, reply, {
+                status: 400,
+                detail: `Invalid request ${fastifyErr.validationContext ?? 'body'}`,
+                code: 'validation_error',
+                errors: fastifyErr.validation.map((issue) => ({
+                    detail: issue.message ?? 'Invalid value',
+                    pointer: toJsonPointer(issue),
                 })),
-            } satisfies ErrorResponseBody);
+            });
         }
 
+        // 4xx errors
         if (
             typeof fastifyErr.statusCode === 'number' &&
             fastifyErr.statusCode >= 400 &&
             fastifyErr.statusCode < 500
         ) {
-            return reply.status(fastifyErr.statusCode).send({
-                error: err.message,
-                code: 'http.client_error',
-            } satisfies ErrorResponseBody);
+            return sendProblem(req, reply, {
+                status: fastifyErr.statusCode,
+                detail: err.message,
+                code: clientErrorCode(err),
+            });
         }
     }
 
     console.error(err);
-    return reply.status(500).send({
-        error: 'Internal server error',
-        code: 'http.internal_error',
-    } satisfies ErrorResponseBody);
+    return sendProblem(req, reply, {
+        status: 500,
+        detail: 'Internal server error',
+        code: 'internal_error',
+    });
 }

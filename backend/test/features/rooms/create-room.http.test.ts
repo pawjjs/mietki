@@ -3,6 +3,7 @@ import { after, before, describe, it } from 'node:test';
 import { createApp } from '../../../src/app.js';
 import { createContainer } from '../../../src/container.js';
 import type { RoomDto } from '../../../src/features/rooms/application/room.dto.js';
+import type { ProblemDetails } from '../../../src/shared/http/problem-details.schema.js';
 import { listen, type TestServer } from '../../helpers/listen.js';
 
 describe('POST /api/rooms', () => {
@@ -41,14 +42,15 @@ describe('POST /api/rooms', () => {
         });
 
         assert.equal(res.status, 400);
-        const body = (await res.json()) as {
-            code: string;
-            details: Array<{ field: string }>;
-        };
-        assert.equal(body.code, 'http.validation_error');
+        assert.match(
+            res.headers.get('content-type') ?? '',
+            /application\/problem\+json/,
+        );
+        const body = (await res.json()) as ProblemDetails;
+        assert.equal(body.code, 'validation_error');
         assert.deepEqual(
-            body.details.map((d) => d.field),
-            ['name', 'maxPlayers'],
+            body.errors?.map((e) => e.pointer),
+            ['#/name', '#/maxPlayers'],
         );
     });
 });

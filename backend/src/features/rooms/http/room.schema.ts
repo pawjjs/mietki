@@ -1,6 +1,7 @@
 import type { FastifySchema } from 'fastify';
 import { Type } from 'typebox';
 import { idSchema } from '../../../shared/http/id.schema.js';
+import { problemResponse } from '../../../shared/http/problem-details.schema.js';
 import { ROOM_RULES } from '../domain/room.rules.js';
 
 export const roomResponseSchema = Type.Object(
@@ -21,16 +22,12 @@ export const roomResponseSchema = Type.Object(
             examples: [null],
             description: 'Selected map. null until the host picks one.',
         }),
-        players: Type.Array(idSchema, {
-            description: 'Ids of players who joined the room.',
-        }),
+        players: Type.Array(idSchema),
         createdAt: Type.String({
             format: 'date-time',
             examples: ['2024-01-01T00:00:00.000Z'],
         }),
-        status: Type.Enum(['waiting', 'started'], {
-            description: 'waiting: lobby is open. started: race in progress.',
-        }),
+        status: Type.Enum(['waiting', 'started']),
     },
     { description: 'Room created' },
 );
@@ -53,5 +50,6 @@ export const createRoomSchema = {
     }),
     response: {
         201: roomResponseSchema,
+        400: problemResponse('Invalid request body'),
     },
 } satisfies FastifySchema;
