@@ -1,4 +1,4 @@
-import type { FastifyPluginAsyncZod } from '@fastify/type-provider-zod';
+import type { FastifyPluginAsyncTypebox } from '@fastify/type-provider-typebox';
 import type { CreateRoomUseCase } from '../application/create-room.use-case.js';
 import { createRoomSchema } from './room.schema.js';
 
@@ -8,7 +8,7 @@ export interface RoomRoutesOptions {
     };
 }
 
-export const roomRoutes: FastifyPluginAsyncZod<RoomRoutesOptions> = async (
+export const roomRoutes: FastifyPluginAsyncTypebox<RoomRoutesOptions> = async (
     app,
     opts,
 ) => {
