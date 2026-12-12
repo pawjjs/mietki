@@ -81,6 +81,7 @@ function sendProblem(
             detail: problem.detail,
             instance: path,
             code: problem.code,
+            traceId: req.id,
             errors: problem.errors,
         } satisfies ProblemDetails);
 }

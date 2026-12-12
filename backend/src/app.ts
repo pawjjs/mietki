@@ -1,3 +1,4 @@
+import { randomUUIDv7 } from 'node:crypto';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import type { Container } from './container.js';
@@ -11,6 +12,7 @@ export function createApp(
 ) {
     const app = Fastify({
         ...opts,
+        genReqId: () => randomUUIDv7(),
         ajv: { customOptions: { allErrors: true } }, // Report every invalid field.
         frameworkErrors: errorHandler, // For errors raised before routing.
     }).withTypeProvider<TypeBoxTypeProvider>();
