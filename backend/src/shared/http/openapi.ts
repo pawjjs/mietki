@@ -10,7 +10,9 @@ export function registerOpenApi(app: FastifyInstance): void {
             info: {
                 title: 'Ciezka Jazda API',
                 version: '1.0.0',
-                description: 'API for the Ciezka Jazda racing game.',
+                description:
+                    'API for the Ciezka Jazda racing game.\n\n' +
+                    'Errors use [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details.',
             },
             tags: [{ name: 'Rooms', description: 'Room management' }],
         },
