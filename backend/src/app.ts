@@ -1,12 +1,16 @@
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
-import Fastify from 'fastify';
+import Fastify, { type FastifyServerOptions } from 'fastify';
 import type { Container } from './container.js';
 import { roomRoutes } from './features/rooms/http/room.route.js';
 import { errorHandler, notFoundHandler } from './shared/http/error-handler.js';
 import { registerOpenApi } from './shared/http/openapi.js';
 
-export function createApp(container: Container) {
+export function createApp(
+    container: Container,
+    opts: FastifyServerOptions = {},
+) {
     const app = Fastify({
+        ...opts,
         ajv: { customOptions: { allErrors: true } }, // Report every invalid field.
         frameworkErrors: errorHandler, // For errors raised before routing.
     }).withTypeProvider<TypeBoxTypeProvider>();

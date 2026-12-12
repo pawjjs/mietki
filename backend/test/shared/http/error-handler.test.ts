@@ -138,9 +138,7 @@ describe('error handler', () => {
         assert.equal(res.json().code, 'client_error');
     });
 
-    it('hides the message of unexpected errors', async (t) => {
-        t.mock.method(console, 'error', () => {});
-
+    it('hides the message of unexpected errors', async () => {
         const res = await app.inject({ method: 'GET', url: '/boom' });
 
         assert.equal(res.statusCode, 500);

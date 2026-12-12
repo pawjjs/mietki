@@ -102,6 +102,7 @@ export function errorHandler(
 ) {
     // domain errors
     if (err instanceof AppError) {
+        req.log.info({ err }, 'Client error');
         return sendProblem(req, reply, {
             status: statusByKind[err.kind],
             detail: err.message,
@@ -114,6 +115,7 @@ export function errorHandler(
 
         // validation errors
         if (Array.isArray(fastifyErr.validation)) {
+            req.log.info({ err }, 'Client error');
             return sendProblem(req, reply, {
                 status: 400,
                 detail: `Invalid request ${fastifyErr.validationContext ?? 'body'}`,
@@ -131,6 +133,7 @@ export function errorHandler(
             fastifyErr.statusCode >= 400 &&
             fastifyErr.statusCode < 500
         ) {
+            req.log.info({ err }, 'Client error');
             return sendProblem(req, reply, {
                 status: fastifyErr.statusCode,
                 detail: err.message,
@@ -139,7 +142,7 @@ export function errorHandler(
         }
     }
 
-    console.error(err);
+    req.log.error({ err }, 'Unhandled error');
     return sendProblem(req, reply, {
         status: 500,
         detail: 'Internal server error',
