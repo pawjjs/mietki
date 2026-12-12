@@ -25,7 +25,7 @@ export const roomResponseSchema = Type.Object(
         players: Type.Array(idSchema),
         createdAt: Type.String({
             format: 'date-time',
-            examples: ['2024-01-01T00:00:00.000Z'],
+            examples: ['2026-12-12T15:45:07.200Z'],
         }),
         status: Type.Enum(['waiting', 'started']),
     },
