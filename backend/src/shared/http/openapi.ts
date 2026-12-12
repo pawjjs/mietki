@@ -1,30 +1,21 @@
 import fastifySwagger from '@fastify/swagger';
 import fastifySwaggerUi from '@fastify/swagger-ui';
-import { createJsonSchemaTransform } from '@fastify/type-provider-zod';
 import type { FastifyInstance } from 'fastify';
-
-/**
- * Removes `pattern` if `format` is present to avoid Zod's regex in docs.
- * This makes the docs more readable.
- */
-const zodToJsonConfig = {
-    override: ({ jsonSchema }: { jsonSchema: Record<string, unknown> }) => {
-        if (jsonSchema.format) delete jsonSchema.pattern;
-    },
-};
 
 /** Generate the OpenAPI spec. */
 export function registerOpenApi(app: FastifyInstance): void {
     app.register(fastifySwagger, {
         openapi: {
+            openapi: '3.1.0',
             info: {
                 title: 'Ciezka Jazda API',
                 version: '1.0.0',
-                description: 'API for the Ciezka Jazda racing game.',
+                description:
+                    'API for the Ciezka Jazda racing game.\n\n' +
+                    'Errors use [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details.',
             },
             tags: [{ name: 'Rooms', description: 'Room management' }],
         },
-        transform: createJsonSchemaTransform({ zodToJsonConfig }),
     });
     app.register(fastifySwaggerUi, { routePrefix: '/api-docs' });
 }

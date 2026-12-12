@@ -1,28 +1,23 @@
 import assert from 'node:assert/strict';
-import { after, before, describe, it } from 'node:test';
+import { after, describe, it } from 'node:test';
 import { createApp } from '../../../src/app.js';
 import { createContainer } from '../../../src/container.js';
 import type { RoomDto } from '../../../src/features/rooms/application/room.dto.js';
-import { listen, type TestServer } from '../../helpers/listen.js';
 
 describe('POST /api/rooms', () => {
-    let server: TestServer;
+    const app = createApp(createContainer());
 
-    before(async () => {
-        server = await listen(createApp(createContainer()));
-    });
+    after(() => app.close());
 
-    after(() => server.close());
-
-    it('creates a waiting room with trimmed name and default maxPlayers', async () => {
-        const res = await fetch(`${server.baseUrl}/api/rooms`, {
+    it('creates a waiting room with defaults', async () => {
+        const res = await app.inject({
             method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ name: '  Night drift  ' }),
+            url: '/api/rooms',
+            payload: { name: '  Night drift  ' },
         });
 
-        assert.equal(res.status, 201);
-        const room = (await res.json()) as RoomDto;
+        assert.equal(res.statusCode, 201);
+        const room = res.json<RoomDto>();
         assert.equal(typeof room.id, 'string');
         assert.equal(room.name, 'Night drift');
         assert.equal(room.maxPlayers, 8);
@@ -33,22 +28,32 @@ describe('POST /api/rooms', () => {
         assert.equal(Number.isNaN(Date.parse(room.createdAt)), false);
     });
 
-    it('returns 400 when room payload violates schema rules', async () => {
-        const res = await fetch(`${server.baseUrl}/api/rooms`, {
+    it('returns 400 for invalid fields', async () => {
+        const res = await app.inject({
             method: 'POST',
-            headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ name: '   ', maxPlayers: 99 }),
+            url: '/api/rooms',
+            payload: { name: '', maxPlayers: 99 },
         });
 
-        assert.equal(res.status, 400);
-        const body = (await res.json()) as {
-            code: string;
-            details: Array<{ field: string }>;
-        };
-        assert.equal(body.code, 'http.validation_error');
-        assert.deepEqual(
-            body.details.map((d) => d.field),
-            ['name', 'maxPlayers'],
-        );
+        assert.equal(res.statusCode, 400);
+        assert.equal(res.json().code, 'validation_error');
+        assert.deepEqual(res.json().errors, [
+            {
+                detail: 'must NOT have fewer than 1 characters',
+                pointer: '#/name',
+            },
+            { detail: 'must be <= 16', pointer: '#/maxPlayers' },
+        ]);
+    });
+
+    it('rejects blank names', async () => {
+        const res = await app.inject({
+            method: 'POST',
+            url: '/api/rooms',
+            payload: { name: '   ' },
+        });
+
+        assert.equal(res.statusCode, 400);
+        assert.equal(res.json().code, 'invalid_room_name');
     });
 });
