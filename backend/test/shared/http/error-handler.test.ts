@@ -36,14 +36,24 @@ describe('error handler', () => {
             res.headers['content-type'],
             'application/problem+json; charset=utf-8',
         );
-        assert.deepEqual(res.json(), {
+        const body = res.json();
+        assert.deepEqual(body, {
             type: 'about:blank',
             title: 'Conflict',
             status: 409,
             detail: 'Room already started',
             instance: '/conflict',
             code: 'room_already_started',
+            traceId: body.traceId,
         });
+    });
+
+    it('returns a different trace id for each request', async () => {
+        const first = await app.inject({ method: 'GET', url: '/conflict' });
+        const second = await app.inject({ method: 'GET', url: '/conflict' });
+
+        assert.equal(typeof first.json().traceId, 'string');
+        assert.notEqual(first.json().traceId, second.json().traceId);
     });
 
     it('returns 404 for unknown routes', async () => {

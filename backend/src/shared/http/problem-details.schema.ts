@@ -11,6 +11,9 @@ export const problemDetailsSchema = Type.Object({
     detail: Type.String({ examples: ['Invalid request body'] }),
     instance: Type.String({ examples: ['/api/rooms'] }),
     code: Type.String({ examples: ['validation_error'] }),
+    traceId: Type.String({
+        examples: ['01a26aed-ec80-7e4a-8164-7c0f39661947'],
+    }),
     errors: Type.Optional(
         Type.Array(
             Type.Object({
