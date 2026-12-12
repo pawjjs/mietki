@@ -5,7 +5,7 @@ export class InvalidRoomNameError extends ValidationError {
     constructor() {
         super(
             `Room name must be between 1 and ${ROOM_RULES.nameMaxLength} characters`,
-            'room.invalid_name',
+            'room_invalid_name',
         );
     }
 }
@@ -14,7 +14,7 @@ export class InvalidMaxPlayersError extends ValidationError {
     constructor() {
         super(
             `Max players must be an integer between ${ROOM_RULES.minPlayers} and ${ROOM_RULES.maxPlayers}`,
-            'room.invalid_max_players',
+            'room_invalid_max_players',
         );
     }
 }
