@@ -8,20 +8,11 @@ await database.check();
 console.log('Database connected');
 
 const container = createContainer();
-const app = createApp(container.routes);
+const app = createApp(container);
+app.addHook('onClose', () => database.close());
 
-const server = app.listen(env.PORT, (err) => {
-    if (err) {
-        throw err;
-    }
-    console.log(`API listening on port ${env.PORT}`);
-});
+const address = await app.listen({ port: env.PORT, host: env.HOST });
+console.log(`API listening on ${address}`);
 
-process.on('SIGTERM', shutdown);
-process.on('SIGINT', shutdown);
-
-async function shutdown() {
-    server.close();
-    server.closeAllConnections();
-    await database.close();
-}
+process.once('SIGINT', () => app.close());
+process.once('SIGTERM', () => app.close());
