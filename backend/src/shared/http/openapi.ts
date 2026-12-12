@@ -15,6 +15,9 @@ export function registerOpenApi(app: FastifyInstance): void {
             },
             tags: [{ name: 'Rooms', description: 'Room management' }],
         },
+        refResolver: {
+            buildLocalReference: (json) => String(json.$id),
+        },
     });
     app.register(fastifySwaggerUi, { routePrefix: '/api-docs' });
 }
