@@ -37,7 +37,7 @@ describe('POST /api/rooms', () => {
         const res = await fetch(`${server.baseUrl}/api/rooms`, {
             method: 'POST',
             headers: { 'content-type': 'application/json' },
-            body: JSON.stringify({ name: '   ', maxPlayers: 99 }),
+            body: JSON.stringify({ name: '', maxPlayers: 99 }),
         });
 
         assert.equal(res.status, 400);

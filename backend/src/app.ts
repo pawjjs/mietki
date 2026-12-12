@@ -1,8 +1,4 @@
-import {
-    serializerCompiler,
-    validatorCompiler,
-    type ZodTypeProvider,
-} from '@fastify/type-provider-zod';
+import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import Fastify from 'fastify';
 import type { Container } from './container.js';
 import { roomRoutes } from './features/rooms/http/room.route.js';
@@ -12,11 +8,10 @@ import { registerOpenApi } from './shared/http/openapi.js';
 /** Builds the Fastify app. */
 export function createApp(container: Container) {
     const app = Fastify({
+        ajv: { customOptions: { allErrors: true } }, // Report every invalid field.
         frameworkErrors: errorHandler, // For errors raised before routing.
-    }).withTypeProvider<ZodTypeProvider>();
+    }).withTypeProvider<TypeBoxTypeProvider>();
 
-    app.setValidatorCompiler(validatorCompiler);
-    app.setSerializerCompiler(serializerCompiler);
     app.setErrorHandler(errorHandler);
     app.setNotFoundHandler(notFoundHandler);
 
