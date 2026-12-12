@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import { after, before, describe, it } from 'node:test';
-import { z } from 'zod';
+import { Type } from 'typebox';
+import { Value } from 'typebox/value';
 import { createApp } from '../../../src/app.js';
 import { createContainer } from '../../../src/container.js';
 import { ConflictError } from '../../../src/shared/domain/errors.js';
@@ -11,7 +12,11 @@ describe('HTTP error handling', () => {
 
     app.post(
         '/api/validation',
-        { schema: { body: z.object({ name: z.string().min(1) }) } },
+        {
+            schema: {
+                body: Type.Object({ name: Type.String({ minLength: 1 }) }),
+            },
+        },
         (_req, reply) => {
             reply.status(201).send({ ok: true });
         },
@@ -25,8 +30,8 @@ describe('HTTP error handling', () => {
         throw new Error('SELECT * FROM secret_table failed');
     });
 
-    app.get('/api/internal-zod', () => {
-        z.string().parse(42);
+    app.get('/api/internal-typebox', () => {
+        Value.Parse(Type.String(), 42);
     });
 
     let server: TestServer;
@@ -79,8 +84,8 @@ describe('HTTP error handling', () => {
 
         assert.equal(res.status, 400);
         assert.deepEqual(await res.json(), {
-            error: 'Malformed JSON in request body',
-            code: 'http.invalid_json',
+            error: "Body is not valid JSON but content-type is set to 'application/json'",
+            code: 'http.client_error',
         });
     });
 
@@ -106,10 +111,10 @@ describe('HTTP error handling', () => {
         });
     });
 
-    it('treats Zod errors outside request validation as internal errors', async (t) => {
+    it('treats TypeBox errors outside request validation as internal errors', async (t) => {
         t.mock.method(console, 'error', () => {});
 
-        const res = await fetch(`${server.baseUrl}/api/internal-zod`);
+        const res = await fetch(`${server.baseUrl}/api/internal-typebox`);
 
         assert.equal(res.status, 500);
         assert.deepEqual(await res.json(), {
