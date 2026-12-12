@@ -2,6 +2,7 @@ import type { FastifySchema } from 'fastify';
 import { Type } from 'typebox';
 import { idSchema } from '../../../shared/http/id.schema.js';
 import { problemResponse } from '../../../shared/http/problem-details.schema.js';
+import { typedRef } from '../../../shared/http/typed-ref.js';
 import { ROOM_RULES } from '../domain/room.rules.js';
 
 export const roomResponseSchema = Type.Object(
@@ -29,7 +30,7 @@ export const roomResponseSchema = Type.Object(
         }),
         status: Type.Enum(['waiting', 'started']),
     },
-    { description: 'Room created' },
+    { $id: 'Room' },
 );
 
 export const createRoomSchema = {
@@ -49,7 +50,7 @@ export const createRoomSchema = {
         }),
     }),
     response: {
-        201: roomResponseSchema,
+        201: typedRef(roomResponseSchema, { description: 'Room created' }),
         400: problemResponse('Invalid request body'),
     },
 } satisfies FastifySchema;

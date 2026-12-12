@@ -5,6 +5,7 @@ import type { Container } from './container.js';
 import { roomRoutes } from './features/rooms/http/room.route.js';
 import { errorHandler, notFoundHandler } from './shared/http/error-handler.js';
 import { registerOpenApi } from './shared/http/openapi.js';
+import { problemDetailsSchema } from './shared/http/problem-details.schema.js';
 
 export function createApp(
     container: Container,
@@ -19,6 +20,7 @@ export function createApp(
 
     app.setErrorHandler(errorHandler);
     app.setNotFoundHandler(notFoundHandler);
+    app.addSchema(problemDetailsSchema);
 
     registerOpenApi(app);
 
