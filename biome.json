@@ -56,9 +56,7 @@
       "linter": { "rules": { "style": { "noProcessEnv": "error" } } }
     },
     {
-      "includes": [
-        "frontend/app/pages/GameView.vue"
-      ],
+      "includes": ["frontend/app/pages/GameView.vue"],
       "linter": { "rules": { "correctness": { "noUnusedImports": "off" } } }
     }
   ]
