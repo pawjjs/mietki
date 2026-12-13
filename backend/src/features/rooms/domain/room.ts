@@ -17,7 +17,7 @@ export interface RoomSnapshot {
 export interface CreateRoomParams {
     id: string;
     name: string;
-    maxPlayers: number;
+    maxPlayers?: number;
     hostId: string | null;
     createdAt: Date;
 }
@@ -43,10 +43,11 @@ export class Room {
             throw new InvalidRoomNameError();
         }
 
+        const maxPlayers = params.maxPlayers ?? ROOM_RULES.defaultMaxPlayers;
         if (
-            !Number.isInteger(params.maxPlayers) ||
-            params.maxPlayers < ROOM_RULES.minPlayers ||
-            params.maxPlayers > ROOM_RULES.maxPlayers
+            !Number.isInteger(maxPlayers) ||
+            maxPlayers < ROOM_RULES.minPlayers ||
+            maxPlayers > ROOM_RULES.maxPlayers
         ) {
             throw new InvalidMaxPlayersError();
         }
@@ -55,7 +56,7 @@ export class Room {
             id: params.id,
             hostId: params.hostId,
             name,
-            maxPlayers: params.maxPlayers,
+            maxPlayers,
             mapId: null,
             players: [],
             createdAt: params.createdAt,

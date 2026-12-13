@@ -5,6 +5,7 @@ import {
     InvalidRoomNameError,
 } from '../../../src/features/rooms/domain/room.errors.js';
 import { Room } from '../../../src/features/rooms/domain/room.js';
+import { ROOM_RULES } from '../../../src/features/rooms/domain/room.rules.js';
 
 describe('Room.create', () => {
     it('creates a waiting room with a trimmed name and empty players list', () => {
@@ -50,5 +51,16 @@ describe('Room.create', () => {
                 InvalidMaxPlayersError,
             );
         }
+    });
+
+    it('defaults maxPlayers to defaultMaxPlayers when not provided', () => {
+        const room = Room.create({
+            id: 'room-1',
+            name: 'Evening race',
+            hostId: null,
+            createdAt: new Date(),
+        });
+        const snapshot = room.toSnapshot();
+        assert.equal(snapshot.maxPlayers, ROOM_RULES.defaultMaxPlayers);
     });
 });

@@ -43,11 +43,13 @@ export const createRoomSchema = {
             maxLength: ROOM_RULES.nameMaxLength,
             examples: ['Midnight race'],
         }),
-        maxPlayers: Type.Integer({
-            minimum: ROOM_RULES.minPlayers,
-            maximum: ROOM_RULES.maxPlayers,
-            default: ROOM_RULES.defaultMaxPlayers,
-        }),
+        maxPlayers: Type.Optional(
+            Type.Integer({
+                minimum: ROOM_RULES.minPlayers,
+                maximum: ROOM_RULES.maxPlayers,
+                default: ROOM_RULES.defaultMaxPlayers,
+            }),
+        ),
     }),
     response: {
         201: typedRef(roomResponseSchema, { description: 'Room created' }),
