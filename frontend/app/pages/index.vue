@@ -70,15 +70,16 @@ async function handleCreateRoom() {
 
 <template>
   <h1>MENU</h1>
+  <h2><a href="GameView">Gra testowa</a></h2>
   <form @submit.prevent="handleCreateRoom" novalidate>
   <label>
-    Name: 
+    Name:
     <input v-model.trim="name" />
   </label>
   <p v-if="touched && nameError">{{ nameError }}</p>
 
   <label>
-    Max players: 
+    Max players:
     <input type="number" min="2" max="16" v-model.number="maxPlayers" />
   </label>
   <p v-if="touched && maxPlayersError">{{ maxPlayersError }}</p>
