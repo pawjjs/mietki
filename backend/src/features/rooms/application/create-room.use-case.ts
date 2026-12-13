@@ -6,7 +6,7 @@ import { type RoomDto, toRoomDto } from './room.dto.js';
 
 export interface CreateRoomCommand {
     name: string;
-    maxPlayers: number;
+    maxPlayers?: number;
 }
 
 export class CreateRoomUseCase {
