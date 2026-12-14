@@ -20,11 +20,23 @@ Pomysły (fundamentalne oraz opcjonalne, jak potencjalnie może wyglądać gra):
 - tablica graczy
 - Zdobywanie pieniędzy
 - ulepszanie i kupowanie nowych pojazdów
-- Technologia wykonania mapy:
-  - Kafel 300x300 m
-  - Bitmapa 1200x1200 px (1 px = 25 cm)
-    - 1 bitmapa od elementów na kaflu (asfalt, woda)
-    - 1 bitmapa od wysokości terenu
+- Technologia wykonania mapy - JSON - przykładowo:
+  {
+    "name": "Testowa mapa",
+    "sceneryType": "city",
+    "startingPoint": {
+      "position": [0, 0],
+      "rotation": 0
+    },
+    "racingCurve": {
+      "controlPoints": [
+        [0, 0],
+        [10, 5],
+        [20, 10],
+        [30, 0]
+      ]
+    }
+  }
 - tryb free play
 - przewożenie pasażerów
 - arena
