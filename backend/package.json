@@ -24,6 +24,7 @@
     "drizzle-orm": "^0.45.4",
     "env-schema": "^8.0.2",
     "fastify": "^5.12.8",
+    "nanoid": "^6.0.2",
     "postgres": "^4.2.0",
     "typebox": "^1.4.9"
   },
