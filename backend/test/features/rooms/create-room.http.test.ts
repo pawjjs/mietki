@@ -3,6 +3,7 @@ import { after, describe, it } from 'node:test';
 import { createApp } from '../../../src/app.js';
 import { createContainer } from '../../../src/container.js';
 import type { RoomDto } from '../../../src/features/rooms/application/room.dto.js';
+import { ROOM_RULES } from '../../../src/features/rooms/domain/room.rules.js';
 
 describe('POST /api/rooms', () => {
     const app = createApp(createContainer());
@@ -19,6 +20,12 @@ describe('POST /api/rooms', () => {
         assert.equal(res.statusCode, 201);
         const room = res.json<RoomDto>();
         assert.equal(typeof room.id, 'string');
+        assert.match(
+            room.code,
+            new RegExp(
+                `^[${ROOM_RULES.codeAlphabet}]{${ROOM_RULES.codeLength}}$`,
+            ),
+        );
         assert.equal(room.name, 'Night drift');
         assert.equal(room.maxPlayers, 8);
         assert.equal(room.hostId, null);

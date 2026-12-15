@@ -5,6 +5,7 @@ export type RoomStatus = 'waiting' | 'started';
 
 export interface RoomSnapshot {
     readonly id: string;
+    readonly code: string;
     readonly hostId: string | null;
     readonly name: string;
     readonly maxPlayers: number;
@@ -16,6 +17,7 @@ export interface RoomSnapshot {
 
 export interface CreateRoomParams {
     id: string;
+    code: string;
     name: string;
     maxPlayers?: number;
     hostId: string | null;
@@ -27,6 +29,7 @@ export class Room {
     private constructor(
         private readonly state: {
             id: string;
+            code: string;
             hostId: string | null;
             name: string;
             maxPlayers: number;
@@ -54,6 +57,7 @@ export class Room {
 
         return new Room({
             id: params.id,
+            code: params.code,
             hostId: params.hostId,
             name,
             maxPlayers,

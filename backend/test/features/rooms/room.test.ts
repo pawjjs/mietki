@@ -11,6 +11,7 @@ describe('Room.create', () => {
     it('creates a waiting room with a trimmed name and empty players list', () => {
         const room = Room.create({
             id: 'room-1',
+            code: 'qBmdFh6r',
             name: '  Evening race  ',
             maxPlayers: 8,
             hostId: null,
@@ -28,6 +29,7 @@ describe('Room.create', () => {
             () =>
                 Room.create({
                     id: 'room-1',
+                    code: 'qBmdFh6r',
                     name: '   ',
                     maxPlayers: 8,
                     hostId: null,
@@ -43,6 +45,7 @@ describe('Room.create', () => {
                 () =>
                     Room.create({
                         id: 'room-1',
+                        code: 'qBmdFh6r',
                         name: 'Evening race',
                         maxPlayers,
                         hostId: null,
@@ -56,6 +59,7 @@ describe('Room.create', () => {
     it('defaults maxPlayers to defaultMaxPlayers when not provided', () => {
         const room = Room.create({
             id: 'room-1',
+            code: 'qBmdFh6r',
             name: 'Evening race',
             hostId: null,
             createdAt: new Date(),

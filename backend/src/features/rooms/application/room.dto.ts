@@ -2,6 +2,7 @@ import type { Room, RoomStatus } from '../domain/room.js';
 
 export interface RoomDto {
     id: string;
+    code: string;
     hostId: string | null;
     name: string;
     maxPlayers: number;
@@ -16,6 +17,7 @@ export function toRoomDto(room: Room): RoomDto {
 
     return {
         id: s.id,
+        code: s.code,
         hostId: s.hostId,
         name: s.name,
         maxPlayers: s.maxPlayers,

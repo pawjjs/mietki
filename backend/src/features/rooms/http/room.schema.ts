@@ -8,6 +8,10 @@ import { ROOM_RULES } from '../domain/room.rules.js';
 export const roomResponseSchema = Type.Object(
     {
         id: idSchema,
+        code: Type.String({
+            examples: ['qBmdFh6r'],
+            description: 'Short code used to join the room.',
+        }),
         hostId: Type.Union([idSchema, Type.Null()], {
             examples: [null],
             description:
