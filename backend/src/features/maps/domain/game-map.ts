@@ -20,7 +20,7 @@ const isPoint = (p: unknown): p is Point =>
     Number.isFinite((p as Point).z);
 
 export function parseGameMap(id: string, content: unknown): GameMap {
-    const c = content as Record<string, unknown>;
+    const c = content as Omit<GameMap, 'id'> | null;
     const valid =
         c !== null &&
         typeof c === 'object' &&
