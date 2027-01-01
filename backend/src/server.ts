@@ -3,12 +3,12 @@ import { env } from './config/env.js';
 import { createContainer } from './container.js';
 import { createDatabase } from './shared/infrastructure/db/client.js';
 
+const database = createDatabase(env.DATABASE_URL);
+await database.check();
+
 const app = createApp(createContainer(), {
     logger: { level: env.LOG_LEVEL },
 });
-
-const database = createDatabase(env.DATABASE_URL);
-await database.check();
 app.log.info('Database connected');
 app.addHook('onClose', () => database.close());
 
