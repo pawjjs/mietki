@@ -2,6 +2,7 @@ import { randomUUIDv7 } from 'node:crypto';
 import type { TypeBoxTypeProvider } from '@fastify/type-provider-typebox';
 import Fastify, { type FastifyServerOptions } from 'fastify';
 import type { Container } from './container.js';
+import { mapRoutes } from './features/maps/http/map.route.js';
 import { roomRoutes } from './features/rooms/http/room.route.js';
 import { errorHandler, notFoundHandler } from './shared/http/error-handler.js';
 import { registerOpenApi } from './shared/http/openapi.js';
@@ -28,6 +29,13 @@ export function createApp(
         prefix: '/api/rooms',
         useCases: container.rooms,
     });
+
+    if (container.maps) {
+        app.register(mapRoutes, {
+            prefix: '/api/maps',
+            useCases: container.maps,
+        });
+    }
 
     return app;
 }

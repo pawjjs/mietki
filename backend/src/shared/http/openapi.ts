@@ -13,7 +13,10 @@ export function registerOpenApi(app: FastifyInstance): void {
                     'API for the Ciezka Jazda racing game.\n\n' +
                     'Errors use [RFC 9457](https://www.rfc-editor.org/rfc/rfc9457) problem details.',
             },
-            tags: [{ name: 'Rooms', description: 'Room management' }],
+            tags: [
+                { name: 'Rooms', description: 'Room management' },
+                { name: 'Maps', description: 'Map loading' },
+            ],
         },
         refResolver: {
             buildLocalReference: (json) => String(json.$id),
